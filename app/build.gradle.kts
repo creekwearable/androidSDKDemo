@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.creek.dial"
-    compileSdk = 34
+    compileSdk = 36
 
     packaging {
         dex {
@@ -23,7 +23,7 @@ android {
     defaultConfig {
         applicationId = "com.creek.dial"
         minSdk = 26
-        targetSdk = 34
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
 
@@ -49,13 +49,13 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "1.8"
-    }
+//    kotlinOptions {
+//        jvmTarget = "1.8"
+//    }
 
     buildFeatures {
         compose = true
@@ -71,20 +71,8 @@ android {
 dependencies {
 
 
-//    implementation(platform("com.google.firebase:firebase-bom:34.1.0"))
-//    implementation("com.google.firebase:firebase-analytics")
-//    implementation("com.google.firebase:firebase-inappmessaging-display")
-//    implementation("com.google.firebase:firebase-installations")
-//    implementation("com.google.firebase:firebase-messaging")
-//    implementation("com.google.firebase:firebase-crashlytics")
-//    implementation("com.google.firebase:firebase-config")
-//    implementation("com.google.firebase:firebase-perf")
-//    implementation(fileTree(mapOf(
-//        "dir" to "libs",
-//        "include" to listOf("*.jar", "*.aar")
-//    )))
-    implementation("com.example.creek_sdk:flutter_release:10.2")
-    implementation("creek_aar:creek_aar_release:10.2")
+    implementation("com.example.creek_sdk:flutter_release:10.7")
+    implementation("creek_aar:creek_aar_release:10.7")
     implementation("androidx.core:core-ktx:1.12.0")
     implementation("androidx.activity:activity-compose:1.8.2")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
@@ -109,18 +97,7 @@ dependencies {
     implementation("androidx.compose.runtime:runtime-livedata")
 
     implementation("com.github.yalantis:ucrop:2.2.8-native")
-//    implementation("arthenica:creek-ffmpeg-kit-https:1.0.6")
-    ///为了兼容24的API 需要指定azure-core的版本
-//    implementation("com.microsoft.cognitiveservices.speech:client-sdk:1.44.0") {
-//        exclude(group = "com.azure", module = "azure-core")
-//    }
-//    implementation("com.azure:azure-core:1.29.0")
+
 
 }
 
-//configurations.all {
-//    resolutionStrategy.dependencySubstitution {
-//        substitute(module("com.google.protobuf:protobuf-javalite"))
-//            .using(module("com.google.protobuf:protobuf-java:3.15.0"))
-//    }
-//}

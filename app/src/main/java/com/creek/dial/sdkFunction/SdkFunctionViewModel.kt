@@ -122,6 +122,8 @@ class SdkFunctionViewModel : ViewModel() {
         "editSport",
         "getPrayer",
         "setPrayer",
+        "setVoiceAssistantUseStatus",
+        "cancelUploadTask"
 
         )
 

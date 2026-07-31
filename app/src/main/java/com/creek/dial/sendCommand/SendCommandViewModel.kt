@@ -6,6 +6,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
@@ -64,6 +66,7 @@ import java.time.Instant
 import android.provider.Settings
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.core.content.ContextCompat
+//import com.example.model.ActivityLevelModel
 import com.example.model.ContactsIconModel
 import com.example.model.ContactsTable
 import com.example.model.CourseModel
@@ -71,18 +74,24 @@ import com.example.model.CreekAfModel
 import com.example.model.CreekAfPpgModel
 import com.example.model.DialPhotoParseModel
 import com.example.model.EphemerisGPSModel
+import com.example.model.OxygenSecondModel
+//import com.example.model.OxygenSecondModel
 import com.example.model.RespiratoryModel
+import com.example.model.TemperatureModel
 import com.example.mylibrary.CancelAutoConnectType
 import com.example.mylibrary.SyncServerType
+import com.example.proto.AfServeSwitch
 import com.example.proto.Alexa
 import com.example.proto.BloodPressure
 import com.example.proto.Calendar
 import com.example.proto.CardioFitness
+import com.example.proto.DistanceAdjust
 import com.example.proto.Geo
 import com.example.proto.HydrateAassistant
 import com.example.proto.Medicine
 import com.example.proto.Morning
 import com.example.proto.Music
+//import com.example.proto.PasscodePage
 import com.example.proto.Prayer
 import com.example.proto.QrcodeList
 import com.example.proto.Ring
@@ -109,15 +118,16 @@ class SendCommandViewModel {
 
     var loddingState = mutableStateOf(false)
 
-    val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
-    val endTime = LocalDate.now().format(formatter)               // 当前日期
-    val startTime = LocalDate.now().minusMonths(1).format(formatter) // 一个月前
+//    val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+//    val endTime = LocalDate.now().format(formatter)               // 当前日期
+//    val startTime = LocalDate.now().minusMonths(1).format(formatter) // 一个月前
 
     @RequiresApi(Build.VERSION_CODES.O)
     fun sendCommand(title:String, context:Context) {
 //        loddingState.value = true
         when (title) {
             "Binding" -> {
+
 
                 CreekManager.sInstance.bindingDevice(
                     bindType = Enums.bind_method.BIND_NORMAL,
@@ -150,14 +160,10 @@ class SendCommandViewModel {
                     val inputStream = context.assets.open("ewr01_noise_fw_ota_2025060522_v0.0.11_no_music.ota")
                     // 使用 inputStream 处理资源数据
                     var fileData: ByteArray = inputStream.readBytes()
-                    val decimalArray = IntArray(fileData.size)
-                    for (i in fileData.indices) {
-                        decimalArray[i] = fileData[i].toInt() and 0xFF
-                    }
 //                    loddingState.value = false
-                    CreekManager.sInstance.upload(
-                        "ewr01_noise_fw_ota_2025060522_v0.0.11_no_music.ota",
-                        decimalArray,
+                    CreekManager.sInstance.uploadNew(
+                        fileName = "ewr01_noise_fw_ota_2025060522_v0.0.11_no_music.ota",
+                        fileData = fileData,
                         uploadProgress = { progress ->
                             responseText.value = "progress :$progress"
                         },
@@ -307,20 +313,17 @@ class SendCommandViewModel {
                 CreekManager.sInstance.androidPair()
             }
             "Get Device Information" -> {
-//                CreekManager.sInstance.getCurrentLocationFirmware({ model: Deviceinfo.protocol_device_info ->
-//
-//                    responseText.value = model.toString()
-//                    CreekManager.sInstance.getSNFirmware(model,{
-//                        Log.w("sn", "sn++++$it")
-//                    })
-//
-//                }, failure = { c, m ->
-//                    responseText.value = m
-//                })
+                CreekManager.sInstance.getFirmware({ model: Deviceinfo.protocol_device_info ->
 
-                CreekManager.sInstance.connect(id = "F4:4E:FD:D8:72:EF", connect = {
-                    println("连接状态:${it}")
+                    responseText.value = model.toString()
+                    CreekManager.sInstance.getSNFirmware(model,{
+                        Log.w("sn", "sn++++$it")
+                    })
+
+                }, failure = { c, m ->
+                    responseText.value = m
                 })
+
 
             }
             "Get Device Bluetooth Status" -> {
@@ -341,6 +344,7 @@ class SendCommandViewModel {
                 }, failure = { _, m ->
                     responseText.value = m
                 })
+
 
             }
             "Get Time" -> {
@@ -441,9 +445,11 @@ class SendCommandViewModel {
 
                     })
 
+
                 }, failure = { _, m ->
                     responseText.value = m
                 })
+
 
             }
             "Get Alarm Clock" -> {
@@ -889,8 +895,8 @@ class SendCommandViewModel {
             }
             "Query activity data" -> {
                 CreekManager.sInstance.getActivityNewTimeData(
-                    startTime = "2023-10-01",
-                    endTime = "2024-11-23"
+                    startTime = "2026-07-24",
+                    endTime = "2026-07-24"
                 ) { model: BaseModel<List<ActivityModel>> ->
 
                     responseText.value = model.data?.toList().toString()
@@ -945,6 +951,16 @@ class SendCommandViewModel {
                     startTime = "2024-11-20",
                     endTime = "2024-11-20"
                 ) { model: BaseModel<List<OxygenModel>> ->
+                    responseText.value = model.data?.toList().toString()
+
+                }
+
+            }
+            "getSpoSecondNewTimeData" -> {
+                CreekManager.sInstance.getSpoSecondNewTimeData(
+                    startTime = "2024-11-20",
+                    endTime = "2024-11-20"
+                ) { model: BaseModel<List<OxygenSecondModel>> ->
                     responseText.value = model.data?.toList().toString()
 
                 }
@@ -1315,24 +1331,24 @@ class SendCommandViewModel {
 
             }
             "Get af data" -> {
-                CreekManager.sInstance.getAfData(
-                    startTime = startTime,
-                    endTime = endTime
-                ) { model: BaseModel<List<CreekAfModel>> ->
-                    responseText.value = model.data?.toList().toString()
-
-                }
+//                CreekManager.sInstance.getAfData(
+//                    startTime = startTime,
+//                    endTime = endTime
+//                ) { model: BaseModel<List<CreekAfModel>> ->
+//                    responseText.value = model.data?.toList().toString()
+//
+//                }
 
             }
             "Get afPpg data" -> {
-                CreekManager.sInstance.getAfPpgData(
-                    startTime = startTime,
-                    endTime = endTime
-                ) { model: BaseModel<List<CreekAfPpgModel>> ->
-                    println("1122")
-                    responseText.value = model.data?.toList().toString()
-
-                }
+//                CreekManager.sInstance.getAfPpgData(
+//                    startTime = startTime,
+//                    endTime = endTime
+//                ) { model: BaseModel<List<CreekAfPpgModel>> ->
+//                    println("1122")
+//                    responseText.value = model.data?.toList().toString()
+//
+//                }
 
             }
             "getWatchReminderWitch" -> {
@@ -1533,6 +1549,7 @@ class SendCommandViewModel {
                 config.endTime = 1767711496
                 config.dailyCallLimit = 100
                 config.totalAllowedLimit = 500
+                config.hasUsageRestrictions = false
                 operate.config = config
                 CreekManager.sInstance.setVoiceAssistantConfig(model = operate, success = {
                     responseText.value = "success"
@@ -1571,6 +1588,27 @@ class SendCommandViewModel {
             "setPrayer" -> {
                 val operate = Prayer.protocol_prayer_operate()
                 CreekManager.sInstance.setPrayer(model = operate, success = {
+                    responseText.value = "success"
+                }, failure = {_, m ->
+                    responseText.value = m
+                })
+            }
+            "setVoiceAssistantUseStatus" -> {
+                val operate = Alexa.protocol_ai_feature_notify_operate()
+                val status = Alexa.ai_feature_local_status()
+                status.dailyCount = 1
+                status.totalCount = 5
+                status.dailyCallLimit = 5
+                status.totalAllowedLimit = 10
+                operate.status = status
+                CreekManager.sInstance.setVoiceAssistantUseStatus(model = operate, success = {
+                    responseText.value = "success"
+                }, failure = {_, m ->
+                    responseText.value = m
+                })
+            }
+            "cancelUploadTask" -> {
+                CreekManager.sInstance.cancelUploadTask(success = {
                     responseText.value = "success"
                 }, failure = {_, m ->
                     responseText.value = m

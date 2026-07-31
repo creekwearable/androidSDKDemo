@@ -31,7 +31,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -53,7 +52,7 @@ import com.creek.dial.customDial.CustomDialScreen
 import com.creek.dial.dial.DialScreen
 import com.creek.dial.healthMeasure.HealthMeasureScreen
 import com.creek.dial.music.CourseUploadScreen
-import com.creek.dial.music.MusicUploadScreen
+import com.creek.dial.dial.music.MusicUploadScreen
 import com.creek.dial.music.RouteUploadScreen
 import com.creek.dial.navigation.Dial
 import com.creek.dial.navigation.SdkFunction
@@ -64,7 +63,6 @@ import com.creek.dial.sdkFunction.SdkFunction
 import com.creek.dial.sendCommand.SendCommandScreen
 import com.creek.dial.sportLive.SportsLiveScreen
 import com.creek.dial.ui.theme.Creek_dial_androidTheme
-import com.example.creek_blue_manage.LocalPhoneStateListener
 import com.example.model.EphemerisGPSModel
 import com.example.mylibrary.AzureRegionType
 import com.example.mylibrary.BluetoothStateType
@@ -74,35 +72,16 @@ import com.example.mylibrary.CreekClientType
 import com.example.mylibrary.CreekManager
 import com.example.mylibrary.VoiceDialType
 import com.example.mylibrary.eventIdType
-import com.example.proto.Alexa
 import com.example.proto.Call
 import com.example.proto.Enums
-import com.example.proto.Medicine
 import com.example.proto.Message
-import com.example.proto.Ring
-import com.example.proto.VolumeAdjust
 //import com.example.psplibrary.PSPParser
 //import com.example.xfyun_speech.XfyunSpeechPlugin
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
-import com.google.protobuf.ByteString
 import com.notification_listener_util.music.CreekMediaControllerUtils
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import okio.Timeout
 import java.io.ByteArrayOutputStream
-import java.io.File
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.TimeZone
-import java.util.Timer
-import java.util.TimerTask
-import java.util.logging.Handler
-import kotlin.math.round
 
 class MainActivity : ComponentActivity(){
 
@@ -173,7 +152,7 @@ class MainActivity : ComponentActivity(){
                 })
             }
             CreekManager.sInstance.listenDeviceState { status, deviceName ->
-                Log.w("123456", "$status++++$deviceName")
+                Log.w("listenDeviceState", "$status++++$deviceName")
             }
 //            CreekManager.sInstance.externalConnect(id = "F4:4E:FD:64:0B:44", connect = {
 //                CreekManager.sInstance.getAuthorizationCode(model = {
@@ -262,7 +241,7 @@ class MainActivity : ComponentActivity(){
 
 
             CreekManager.sInstance.watchResetListen {
-                Log.w("watchResetListen", "The watch is in reset state")
+                Log.w("listenDeviceState", "The watch is in reset state")
                 CreekManager.sInstance.bindingDevice(Enums.bind_method.BIND_NORMAL, id = null,code = null,success = {
 
                 }, failure = {
@@ -465,14 +444,16 @@ class MainActivity : ComponentActivity(){
                     this.getSystemService(Context.TELEPHONY_SUBSCRIPTION_SERVICE) as SubscriptionManager
                 val subscriptionInfoList = subscriptionManager.activeSubscriptionInfoList
                 val foundSubscription = false
-                for (subscriptionInfo in subscriptionInfoList) {
-                    val simSlotIndex = subscriptionInfo.subscriptionId
-                    if (simSlotIndex == slotId){
-                        val subscriptionId = subscriptionInfo.subscriptionId
-                        val smsManager = SmsManager.getSmsManagerForSubscriptionId(subscriptionId)
-                        smsManager.sendTextMessage(number, null, message, null, null)
-                        Log.d("SMS", "Message sent from SIM slot: $slotId")
-                        break
+                if (subscriptionInfoList != null) {
+                    for (subscriptionInfo in subscriptionInfoList) {
+                        val simSlotIndex = subscriptionInfo.subscriptionId
+                        if (simSlotIndex == slotId){
+                            val subscriptionId = subscriptionInfo.subscriptionId
+                            val smsManager = SmsManager.getSmsManagerForSubscriptionId(subscriptionId)
+                            smsManager.sendTextMessage(number, null, message, null, null)
+                            Log.d("SMS", "Message sent from SIM slot: $slotId")
+                            break
+                        }
                     }
                 }
 //                if (!foundSubscription) {

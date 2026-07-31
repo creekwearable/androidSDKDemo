@@ -1,4 +1,4 @@
-package com.creek.dial.music
+package com.creek.dial.dial.music
 
 import android.app.Application
 import android.net.Uri

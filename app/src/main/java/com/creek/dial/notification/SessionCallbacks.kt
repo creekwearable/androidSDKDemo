@@ -64,23 +64,23 @@ class SessionCallbacks internal constructor(private var mediaController: MediaCo
         CreekMediaControllerUtils.getInstance().clearMusicInfoSendToCreekWatch()
     }
 
-    override fun onAudioInfoChanged(info: MediaController.PlaybackInfo?) {
-        super.onAudioInfoChanged(info)
-
-        Log.d(TAG, "MediaController.Callback onAudioInfoChanged--${info?.toString()} ")
-        if (info != null) {
-            val volumeControl: Int = info.volumeControl
-            val maxVolume: Int = info.maxVolume
-            val currentVolume: Int = info.currentVolume
-            val packageName = mediaController.packageName
-            Log.i(TAG, "---------------------------------")
-            Log.i(TAG, "| maxVolume: $maxVolume")
-            Log.i(TAG, "| currentVolume: $currentVolume")
-            Log.i(TAG, "| packageName: $packageName")
-            Log.i(TAG, "| volumeControl: ${volumeControl.toString()}")
-            Log.i(TAG, "---------------------------------")
-        }
-    }
+//    override fun onAudioInfoChanged(info: MediaController.PlaybackInfo?) {
+//        super.onAudioInfoChanged(info)
+//
+//        Log.d(TAG, "MediaController.Callback onAudioInfoChanged--${info?.toString()} ")
+//        if (info != null) {
+//            val volumeControl: Int = info.volumeControl
+//            val maxVolume: Int = info.maxVolume
+//            val currentVolume: Int = info.currentVolume
+//            val packageName = mediaController.packageName
+//            Log.i(TAG, "---------------------------------")
+//            Log.i(TAG, "| maxVolume: $maxVolume")
+//            Log.i(TAG, "| currentVolume: $currentVolume")
+//            Log.i(TAG, "| packageName: $packageName")
+//            Log.i(TAG, "| volumeControl: ${volumeControl.toString()}")
+//            Log.i(TAG, "---------------------------------")
+//        }
+//    }
 
 
 }

@@ -99,7 +99,7 @@ fun HealthMeasureScreen(
 
             // 开始按钮
             Button(
-                onClick = { viewModel.startMeasure() },
+                onClick = { viewModel.startAFMeasure() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),
