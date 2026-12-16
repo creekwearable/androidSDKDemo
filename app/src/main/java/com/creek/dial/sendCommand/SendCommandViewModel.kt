@@ -128,7 +128,6 @@ class SendCommandViewModel {
         when (title) {
             "Binding" -> {
 
-
                 CreekManager.sInstance.bindingDevice(
                     bindType = Enums.bind_method.BIND_NORMAL,
                     id = null,

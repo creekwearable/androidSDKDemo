@@ -47,8 +47,12 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.creek.dial.calendarV2.CalendarV2Screen
 //import com.arthenica.ffmpegkit.FFmpegKit
 import com.creek.dial.customDial.CustomDialScreen
+import com.creek.dial.customFocusMode.CustomFocusModeScreen
+//import com.creek.dial.customFocusMode.CustomFocusModeScreen
+//import com.creek.dial.calendarV2.CalendarV2Screen
 import com.creek.dial.dial.DialScreen
 import com.creek.dial.healthMeasure.HealthMeasureScreen
 import com.creek.dial.music.CourseUploadScreen
@@ -62,6 +66,9 @@ import com.creek.dial.scanDevice.ScanDeviceScreen
 import com.creek.dial.sdkFunction.SdkFunction
 import com.creek.dial.sendCommand.SendCommandScreen
 import com.creek.dial.sportLive.SportsLiveScreen
+import com.creek.dial.sportAdjust.SportAdjustScreen
+import com.creek.dial.ringtone.RingtoneScreen
+import com.creek.dial.prayer.PrayerScreen
 import com.creek.dial.ui.theme.Creek_dial_androidTheme
 import com.example.model.EphemerisGPSModel
 import com.example.mylibrary.AzureRegionType
@@ -134,8 +141,8 @@ class MainActivity : ComponentActivity(){
         CreekManager.sInstance.creekRegister(this, completed = {
 
             CreekManager.sInstance.initSDK()
-            val keyId = "L9z6xGit93O8rmFN2"
-            val publicKey = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAooLJ1knpZ4P3J5U158kUxjKnhj0hgt11ZIXfV/F8q+ku9uGRGL+4WuGrM1MfX1+1aqQNnCDYp57ioprm+4w7uvYwyz4j7JCutRVMm5BwbfruFfR8KwsL9z6xGit93O8rmFN2hkuUFxZSLiBBJiuhe+wtrDIPBov8QaNso/U0GrrDDgoh+R3p8fUQ3duMuL0I9pxW/sphVZOQbdNafti0AEdqJIwoQ5GSSGr0XKkHFk1kep9CifouWnHjoMqTMagDyaj07NSY2A4mxSn4S3e5L25NuJj80UcguDU6WxnZW5j9GC42BpmqA+Kcu54GqkXAF383tJHYiSXZtAFl80/bxQIDAQAB"
+            val keyId = "dccdGsd1zMOGyt2a"
+            val publicKey = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4GZAZ2//eIQInAPrh1x18BUDNwDBo7yZGwxClqh3Y7g+valj40wdT27i4/EZs7pmH89ex0LsZwtX6OgjEAc2zwqyVOUqdq34aSqDqXPuasbAV+aV/PXB1T55LmGykOK+Vymy86kBnPHtqoAf3xeJOVEDKGlN5S07Kv7FuBI2nDswqAi4M3dVgxwO++uzoAorS5KOHm+0ostoxBB/73QVB8LJEaPqroZDnW94BxJwhMLhPrWoh40tnwsR6QgIwbDTHKwdSbDNVMBfoomHe5rX738ix+j7/SNaLMfR/qsYOlGLLrQexUMv14uqSOz431Ljct6QbCz9T7MZBLjmfLL0QQIDAQAB"
             CreekManager.sInstance.initGlobalConfig(keyId, publicKey)
             CreekManager.sInstance.ephemerisListen {
               val model =  EphemerisGPSModel(
@@ -248,6 +255,7 @@ class MainActivity : ComponentActivity(){
 
                 })
             }
+
 
 
             val speechKeyMap: Map<String, String> = mapOf(
@@ -536,6 +544,26 @@ fun MainScreen() {
                 SportsLiveScreen(navController)
             }
 
+            composable("sportAdjust") {
+                SportAdjustScreen(navController)
+            }
+
+            composable("calendarV2") {
+                CalendarV2Screen(navController)
+            }
+
+            composable("prayer") {
+                PrayerScreen(navController)
+            }
+
+            composable("ringtone") {
+                RingtoneScreen(navController)
+            }
+
+            composable("customFocusMode") {
+                CustomFocusModeScreen(navController)
+            }
+
 
 
             // 添加 videoDial 路由
@@ -653,6 +681,16 @@ fun NavGraphBuilder.homeGraph(navController: NavHostController) {
                     navController.navigate("healthMeasure")
                 }else if (functionStr == "sport Live"){
                     navController.navigate("sportLive")
+                }else if (functionStr == "Dynamic Sport Adjust"){
+                    navController.navigate("sportAdjust")
+                }else if (functionStr == "Calendar V2"){
+                    navController.navigate("calendarV2")
+                }else if (functionStr == "Prayer Demo"){
+                    navController.navigate("prayer")
+                }else if (functionStr == "Ringtone"){
+                    navController.navigate("ringtone")
+                }else if (functionStr == "Custom Focus Mode"){
+                    navController.navigate("customFocusMode")
                 }else{
                     navController.navigate("sendCommand/$functionStr")
                 }
@@ -689,7 +727,5 @@ fun NavController.navigateToVideoDialScreen(
 ) {
     this.navigate("videoDial/$titleName/$width/$height/$cornerRadius")
 }
-
-
 
 

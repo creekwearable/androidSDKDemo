@@ -91,3 +91,6 @@ English document version：<https://xiaochey.feishu.cn/docx/JksfdjOlWoVFaFx1LZnc
                             
                             
                             
+## Prayer Demo
+
+在 Function 列表打开 `Prayer Demo`，测试保存配置、读取 Casablanca 七天时间以及检查功能表后下发手表。见 [Prayer Demo 使用说明](doc/PRAYER_DEMO.md)。

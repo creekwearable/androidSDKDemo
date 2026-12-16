@@ -23,4 +23,3 @@ dependencyResolutionManagement {
 
 rootProject.name = "creek_dial_android"
 include(":app")
- 
