@@ -75,7 +75,7 @@ fun SendCommandScreen(navController: NavHostController, functionStr: String) {
                 ),
                 title = {
                     Text(
-                        functionStr,
+                        if (functionStr == "EffortRecovery") "Effort / Recovery" else functionStr,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -90,6 +90,11 @@ fun SendCommandScreen(navController: NavHostController, functionStr: String) {
                 },
             )
         }) { paddingValue ->
+        val content = Modifier.padding(paddingValue).fillMaxSize().padding(16.dp)
+        when (functionStr) {
+            "One-Tap Measurement" -> return@Scaffold OnekeyMeasurement(content)
+            "EffortRecovery" -> return@Scaffold HealthSync(content)
+        }
         Box(modifier = Modifier.padding(paddingValue)) {
             Column(
                 modifier = Modifier

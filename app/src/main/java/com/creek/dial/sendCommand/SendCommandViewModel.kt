@@ -145,7 +145,9 @@ class SendCommandViewModel {
             }
             "Sync" -> {
                 loddingState.value = false
-                CreekManager.sInstance.sync(syncSuccess = {
+                CreekManager.sInstance.sync(
+                    syncTriggerType = Enums.health_sync_trigger_type.HEALTH_SYNC_TRIGGER_APP_MANUAL,
+                    syncSuccess = {
                     responseText.value = "Success"
                 }, syncFailure = {
                     responseText.value = "Failure"

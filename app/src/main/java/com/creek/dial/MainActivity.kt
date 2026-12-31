@@ -685,6 +685,8 @@ fun NavGraphBuilder.homeGraph(navController: NavHostController) {
                     navController.navigate("sportAdjust")
                 }else if (functionStr == "Calendar V2"){
                     navController.navigate("calendarV2")
+                }else if (functionStr == "Effort / Recovery"){
+                    navController.navigate("sendCommand/EffortRecovery")
                 }else if (functionStr == "Prayer Demo"){
                     navController.navigate("prayer")
                 }else if (functionStr == "Ringtone"){

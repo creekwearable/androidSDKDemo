@@ -15,11 +15,15 @@ import androidx.navigation.NavHostController
 import com.example.model.PrayerAsrRule
 import com.example.model.PrayerCalculationMethod
 import com.example.model.PrayerDay
+import com.example.mylibrary.CreekManager
+import com.example.proto.PrayerSwitch
 import com.example.model.PrayerTimeSource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PrayerScreen(navController: NavHostController, model: PrayerViewModel = viewModel()) {
+    val reminder = remember { ReminderState() }
+    LaunchedEffect(reminder) { reminder.read() }
     Scaffold(topBar = {
         CenterAlignedTopAppBar(
             windowInsets = WindowInsets(top = 0.dp),
@@ -36,6 +40,17 @@ fun PrayerScreen(navController: NavHostController, model: PrayerViewModel = view
             modifier = Modifier.padding(padding).fillMaxSize(),
             contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            item {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(reminder.status, Modifier.weight(1f))
+                    if (reminder.supported) {
+                        Switch(checked = reminder.enabled, onCheckedChange = reminder::set,
+                            enabled = !reminder.busy)
+                    } else if (reminder.retry) {
+                        TextButton(onClick = reminder::read) { Text("Retry") }
+                    }
+                }
+            }
             item {
                 Text("Casablanca · Morocco (MA)", style = MaterialTheme.typography.titleLarge)
                 Text("固定测试地点：33.58831, -7.61138 · 海拔 27 m")
@@ -121,5 +136,51 @@ private fun PrayerDayCard(day: PrayerDay) {
             if (day.extreme.any { it }) Text("包含高纬度修正", style = MaterialTheme.typography.bodySmall)
             day.diagnostics.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
+    }
+}
+
+private class ReminderState {
+    private val sdk = CreekManager.sInstance
+    var busy by mutableStateOf(false)
+    var supported by mutableStateOf(false)
+    var enabled by mutableStateOf(false)
+    var retry by mutableStateOf(false)
+    var status by mutableStateOf("Checking prayer reminders…")
+
+    private fun failed(code: Int, message: String) {
+        busy = false
+        retry = !supported
+        status = "Prayer reminders ($code) $message"
+    }
+
+    fun read() {
+        retry = false
+        busy = true
+        status = "Checking prayer reminders…"
+        sdk.getTable({ table ->
+            if (!table.prayerRemindSwitch.isSupport) {
+                status = "Prayer reminder switch is not supported."
+                busy = false
+            } else {
+                sdk.getPrayerSwitch({ reply ->
+                    enabled = reply.switch
+                    supported = true
+                    busy = false
+                    status = "Prayer reminders"
+                }, ::failed)
+            }
+        }, ::failed)
+    }
+
+    fun set(value: Boolean) {
+        busy = true
+        val command = PrayerSwitch.protocol_prayer_switch_operate().apply {
+            switch = value
+        }
+        sdk.setPrayerSwitch(command, {
+            enabled = value
+            busy = false
+            status = "Prayer reminders"
+        }, ::failed)
     }
 }
